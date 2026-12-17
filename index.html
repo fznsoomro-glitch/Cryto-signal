@@ -2,30 +2,40 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="theme-color" content="#070d1a">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crypto Signal Desk</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef2ef;--card:#fff;--ink:#17231f;--mute:#5f6f69;--line:#d5ddd8;--accent:#0f5c5a;--buy:#1a7f4b;--buybg:#dff3e6;--sell:#b3372e;--sellbg:#f9e0dd;--hold:#7a5f12;--holdbg:#f5ebc9}
+:root{--bg:#070d1a;--card:#0e1829;--ink:#e8eef9;--mute:#8d9db5;--line:#1c2a44;--accent:#2ee6a6;--accent2:#4f8cff;--buy:#2ee6a6;--buybg:rgba(46,230,166,.14);--sell:#ff6b6b;--sellbg:rgba(255,107,107,.14);--hold:#ffc857;--holdbg:rgba(255,200,87,.14)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;background:radial-gradient(900px 500px at 85% -10%,rgba(79,140,255,.22),transparent 60%),radial-gradient(700px 500px at -10% 8%,rgba(46,230,166,.16),transparent 60%),var(--bg);background-attachment:fixed}
 h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0;line-height:1.15}
 main{max-width:960px;margin:0 auto;padding:20px 16px 48px}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-header h1{font-size:22px}
+header h1{font-size:22px;display:flex;align-items:center;gap:10px}
+.logo{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04121c;font-size:16px}
 select,input,button{font:inherit}
-select,input{border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:#fff;color:var(--ink);min-width:0}
-button{border:0;border-radius:8px;padding:9px 14px;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
+select,input{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#0a1424;color:var(--ink);min-width:0}
+input::placeholder{color:#62738d}
+button{border:0;border-radius:10px;padding:10px 16px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04121c;font-weight:700;cursor:pointer}
 button.ghost{background:transparent;color:var(--mute);padding:4px 8px;font-weight:500}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7cc4c1;outline-offset:2px}
-.hero{background:var(--accent);color:#fff;border-radius:14px;padding:24px 22px;margin-bottom:16px}
-.hero h2{font-size:clamp(28px,6vw,44px);margin-bottom:8px}
-.hero p{margin:0;max-width:60ch;opacity:.92}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:18px}
-.stat{background:rgba(255,255,255,.12);border-radius:10px;padding:10px 12px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(79,140,255,.6);outline-offset:2px}
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:28px 22px;margin-bottom:14px;background:linear-gradient(135deg,#0d4a4f 0%,#14274f 55%,#2b1d52 100%);border:1px solid rgba(255,255,255,.1);box-shadow:0 20px 60px rgba(46,230,166,.12)}
+.hero[data-m=bear]{background:linear-gradient(135deg,#4a1627 0%,#1b1a3d 60%,#14274f 100%);box-shadow:0 20px 60px rgba(255,107,107,.12)}
+.hero[data-m=flat]{background:linear-gradient(135deg,#3a3417 0%,#14274f 60%,#1b1a3d 100%);box-shadow:0 20px 60px rgba(255,200,87,.10)}
+.hero::after{content:"";position:absolute;right:-90px;bottom:-130px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(46,230,166,.35),transparent 65%);pointer-events:none}
+.hero h2{position:relative;font-size:clamp(30px,7vw,52px);margin-bottom:10px;background:linear-gradient(90deg,#fff,#a8f5dc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{position:relative;margin:0;max-width:60ch;color:#d5e2f3}
+.stats{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:20px}
+.stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;backdrop-filter:blur(6px)}
 .stat b{display:block;font-size:20px}
-.stat span{font-size:13px;opacity:.85}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.stat span{font-size:13px;color:#b9c9de}
+.ticker{display:flex;gap:10px;overflow-x:auto;margin-bottom:16px;padding-bottom:2px}
+.tk{flex:1 0 150px;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.tk span{color:var(--mute);font-size:13px;font-weight:600}
+.tk b{font-size:18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
 .panel h3{font-size:19px;margin-bottom:12px}
 .sum{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:14px}
 .sum div b{display:block;font-size:22px}
@@ -33,30 +43,30 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .add{display:flex;gap:8px;flex-wrap:wrap}
 .add input{flex:1 1 120px}
 .results{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
-.results button{background:#e4ece8;color:var(--ink);font-weight:500}
+.results button{background:#16243c;color:var(--ink);font-weight:500}
 .picked{margin:8px 0 0;color:var(--accent);font-weight:600}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:640px}
-th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
 th{font-size:13px;color:var(--mute);font-weight:600}
 .num{white-space:nowrap}
 .up{color:var(--buy)}.down{color:var(--sell)}
-.tag{display:inline-block;padding:3px 10px;border-radius:99px;font-weight:600;font-size:14px}
+.tag{display:inline-block;padding:3px 12px;border-radius:99px;font-weight:700;font-size:14px}
 .tag.buy{background:var(--buybg);color:var(--buy)}
 .tag.sell{background:var(--sellbg);color:var(--sell)}
 .tag.hold{background:var(--holdbg);color:var(--hold)}
 .why{margin:6px 0 0;padding-left:16px;color:var(--mute);font-size:13px}
 .empty,.note{color:var(--mute);font-size:14px}
-.err{background:var(--sellbg);color:var(--sell);padding:10px 12px;border-radius:8px;margin-bottom:12px}
+.err{background:var(--sellbg);color:var(--sell);padding:10px 12px;border-radius:10px;margin-bottom:12px}
 .chartHead{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:6px;font-weight:600}
-tr[data-view]{cursor:pointer}tr.sel{background:#f1f7f4}
-@media (prefers-reduced-motion:no-preference){.hero{transition:background .4s}}
+tr[data-view]{cursor:pointer}tr[data-view]:hover{background:rgba(255,255,255,.03)}tr.sel{background:rgba(46,230,166,.08)}
+@media (prefers-reduced-motion:no-preference){.hero,.panel,.tk{animation:up .6s ease both}@keyframes up{from{opacity:0;transform:translateY(12px)}}}
 </style>
 </head>
 <body>
 <main>
 <header>
-  <h1>Crypto Signal Desk</h1>
+  <h1><span class="logo">&#9670;</span> Crypto Signal Desk</h1>
   <div>
     <label class="note" for="cur">Currency </label>
     <select id="cur"><option value="usd">USD</option><option value="inr">INR</option><option value="pkr">PKR</option></select>
@@ -71,6 +81,8 @@ tr[data-view]{cursor:pointer}tr.sel{background:#f1f7f4}
   <p id="moodText">Fetching live data from CoinGecko.</p>
   <div class="stats" id="stats"></div>
 </section>
+
+<div class="ticker" id="ticker"></div>
 
 <section class="panel">
   <h3>Add a coin to your portfolio</h3>
@@ -182,23 +194,23 @@ function showChart(c,h){
   for(let i=1;i<n;i++){
     if(s24[i-1]==null||s72[i-1]==null||s72[i]==null)continue;
     const d0=s24[i-1]-s72[i-1],d1=s24[i]-s72[i];
-    if(d0<=0&&d1>0)dots+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(p[i]).toFixed(1)}" r="5" fill="#1a7f4b"/>`;
-    if(d0>=0&&d1<0)dots+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(p[i]).toFixed(1)}" r="5" fill="#b3372e"/>`;
+    if(d0<=0&&d1>0)dots+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(p[i]).toFixed(1)}" r="5" fill="#2ee6a6"/>`;
+    if(d0>=0&&d1<0)dots+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(p[i]).toFixed(1)}" r="5" fill="#ff6b6b"/>`;
   }
   box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="7 day price chart with signals">
-    <polyline points="${line(p,Y)}" fill="none" stroke="#0f5c5a" stroke-width="2"/>
-    <polyline points="${line(s24,Y)}" fill="none" stroke="#c77d12" stroke-width="1.5"/>
-    <polyline points="${line(s72,Y)}" fill="none" stroke="#4a5fa8" stroke-width="1.5"/>
+    <polyline points="${line(p,Y)}" fill="none" stroke="#2ee6a6" stroke-width="2"/>
+    <polyline points="${line(s24,Y)}" fill="none" stroke="#ffb454" stroke-width="1.5"/>
+    <polyline points="${line(s72,Y)}" fill="none" stroke="#7aa2ff" stroke-width="1.5"/>
     ${dots}
-    <text x="${L}" y="${top+10}" font-size="11" fill="#5f6f69">${esc(money(mx))}</text>
-    <text x="${L}" y="${top+ph-4}" font-size="11" fill="#5f6f69">${esc(money(mn))}</text>
-    <rect x="${L}" y="${rt}" width="${W-L-R}" height="${rh}" fill="#f1f5f3"/>
-    <line x1="${L}" x2="${W-R}" y1="${RY(30)}" y2="${RY(30)}" stroke="#1a7f4b" stroke-dasharray="4 4"/>
-    <line x1="${L}" x2="${W-R}" y1="${RY(70)}" y2="${RY(70)}" stroke="#b3372e" stroke-dasharray="4 4"/>
-    <polyline points="${line(r,RY)}" fill="none" stroke="#17231f" stroke-width="1.5"/>
-    <text x="${L+4}" y="${rt+12}" font-size="11" fill="#5f6f69">RSI 14</text>
-    <text x="${L}" y="${H-2}" font-size="11" fill="#5f6f69">7 days ago</text>
-    <text x="${W-R}" y="${H-2}" font-size="11" fill="#5f6f69" text-anchor="end">now</text>
+    <text x="${L}" y="${top+10}" font-size="11" fill="#8d9db5">${esc(money(mx))}</text>
+    <text x="${L}" y="${top+ph-4}" font-size="11" fill="#8d9db5">${esc(money(mn))}</text>
+    <rect x="${L}" y="${rt}" width="${W-L-R}" height="${rh}" fill="#0a1424"/>
+    <line x1="${L}" x2="${W-R}" y1="${RY(30)}" y2="${RY(30)}" stroke="#2ee6a6" stroke-dasharray="4 4"/>
+    <line x1="${L}" x2="${W-R}" y1="${RY(70)}" y2="${RY(70)}" stroke="#ff6b6b" stroke-dasharray="4 4"/>
+    <polyline points="${line(r,RY)}" fill="none" stroke="#e8eef9" stroke-width="1.5"/>
+    <text x="${L+4}" y="${rt+12}" font-size="11" fill="#8d9db5">RSI 14</text>
+    <text x="${L}" y="${H-2}" font-size="11" fill="#8d9db5">7 days ago</text>
+    <text x="${W-R}" y="${H-2}" font-size="11" fill="#8d9db5" text-anchor="end">now</text>
   </svg>`;
 }
 
@@ -226,12 +238,14 @@ function mood(m,g,f){
     [fv==null?'-':fv+' ('+esc(f.value_classification)+')','Fear and Greed']
   ];
   $('#mood').textContent=title;
+  $('#hero').dataset.m=s>=2?'bull':s<=-2?'bear':'flat';
   $('#moodText').textContent=text;
   $('#stats').innerHTML=stats.map(x=>`<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
 }
 
 function render(m){
   const by=Object.fromEntries(m.map(c=>[c.id,c]));
+  $('#ticker').innerHTML=['bitcoin','ethereum','solana'].filter(i=>by[i]).map(i=>{const c=by[i];return `<div class="tk"><span>${esc(c.symbol.toUpperCase())}</span><b>${money(c.current_price)}</b>${pct(c.price_change_percentage_24h_in_currency)}</div>`}).join('');
   const vid=st.view||(st.holdings[0]&&st.holdings[0].id)||'bitcoin';
   let value=0,cost=0;
   const rows=st.holdings.map((h,i)=>{
@@ -258,7 +272,7 @@ function render(m){
 
 async function refresh(){
   $('#err').innerHTML='';
-  const ids=[...new Set(['bitcoin',st.view,...st.holdings.map(h=>h.id)].filter(Boolean))].join(',');
+  const ids=[...new Set(['bitcoin','ethereum','solana',st.view,...st.holdings.map(h=>h.id)].filter(Boolean))].join(',');
   try{
     const [m,g,f]=await Promise.all([
       j(`${API}/coins/markets?vs_currency=${st.cur}&ids=${encodeURIComponent(ids)}&sparkline=true&price_change_percentage=24h,7d`),
