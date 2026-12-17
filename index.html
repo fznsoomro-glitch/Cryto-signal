@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crypto Signal Desk</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2ef;--card:#fff;--ink:#17231f;--mute:#5f6f69;--line:#d5ddd8;--accent:#0f5c5a;--buy:#1a7f4b;--buybg:#dff3e6;--sell:#b3372e;--sellbg:#f9e0dd;--hold:#7a5f12;--holdbg:#f5ebc9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0;line-height:1.15}
+main{max-width:960px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+header h1{font-size:22px}
+select,input,button{font:inherit}
+select,input{border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:#fff;color:var(--ink);min-width:0}
+button{border:0;border-radius:8px;padding:9px 14px;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--mute);padding:4px 8px;font-weight:500}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7cc4c1;outline-offset:2px}
+.hero{background:var(--accent);color:#fff;border-radius:14px;padding:24px 22px;margin-bottom:16px}
+.hero h2{font-size:clamp(28px,6vw,44px);margin-bottom:8px}
+.hero p{margin:0;max-width:60ch;opacity:.92}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:18px}
+.stat{background:rgba(255,255,255,.12);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font-size:20px}
+.stat span{font-size:13px;opacity:.85}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.panel h3{font-size:19px;margin-bottom:12px}
+.sum{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:14px}
+.sum div b{display:block;font-size:22px}
+.sum div span{color:var(--mute);font-size:14px}
+.add{display:flex;gap:8px;flex-wrap:wrap}
+.add input{flex:1 1 120px}
+.results{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.results button{background:#e4ece8;color:var(--ink);font-weight:500}
+.picked{margin:8px 0 0;color:var(--accent);font-weight:600}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.num{white-space:nowrap}
+.up{color:var(--buy)}.down{color:var(--sell)}
+.tag{display:inline-block;padding:3px 10px;border-radius:99px;font-weight:600;font-size:14px}
+.tag.buy{background:var(--buybg);color:var(--buy)}
+.tag.sell{background:var(--sellbg);color:var(--sell)}
+.tag.hold{background:var(--holdbg);color:var(--hold)}
+.why{margin:6px 0 0;padding-left:16px;color:var(--mute);font-size:13px}
+.empty,.note{color:var(--mute);font-size:14px}
+.err{background:var(--sellbg);color:var(--sell);padding:10px 12px;border-radius:8px;margin-bottom:12px}
+@media (prefers-reduced-motion:no-preference){.hero{transition:background .4s}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Crypto Signal Desk</h1>
+  <div>
+    <label class="note" for="cur">Currency </label>
+    <select id="cur"><option value="usd">USD</option><option value="inr">INR</option><option value="pkr">PKR</option></select>
+    <button id="refresh" type="button">Refresh</button>
+  </div>
+</header>
+
+<div id="err"></div>
+
+<section class="hero" id="hero">
+  <h2 id="mood">Loading market…</h2>
+  <p id="moodText">Fetching live data from CoinGecko.</p>
+  <div class="stats" id="stats"></div>
+</section>
+
+<section class="panel">
+  <h3>Add a coin to your portfolio</h3>
+  <div class="add">
+    <input id="q" placeholder="Search coin (e.g. solana)" aria-label="Search coin">
+    <button id="search" type="button">Search</button>
+  </div>
+  <div class="results" id="results"></div>
+  <p class="picked" id="picked"></p>
+  <div class="add" style="margin-top:10px">
+    <input id="qty" type="number" step="any" min="0" placeholder="Quantity you hold" aria-label="Quantity">
+    <input id="buy" type="number" step="any" min="0" placeholder="Your average buy price" aria-label="Average buy price">
+    <button id="add" type="button">Add to portfolio</button>
+  </div>
+  <p class="note">Buy price must be in the currency selected above. Your portfolio is saved only in this browser.</p>
+</section>
+
+<section class="panel">
+  <h3>Your portfolio and signals</h3>
+  <div class="sum" id="sum"></div>
+  <div class="scroll"><table>
+    <thead><tr><th>Coin</th><th>Price</th><th>24h / 7d</th><th>Value</th><th>Profit / loss</th><th>Signal</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <p class="empty" id="empty">No coins yet. Search and add your first holding above.</p>
+</section>
+
+<p class="note">Signals come from RSI (14), a 24h vs 72h moving average on the last 7 days of hourly prices, 7-day move and your cost basis. They are an automated technical reading, not financial advice. Crypto is volatile: never invest money you cannot afford to lose.</p>
+</main>
+
+<script>
+const API='https://api.coingecko.com/api/v3';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let st={cur:'usd',holdings:[]},picked=null,timer=null;
+try{const s=JSON.parse(localStorage.getItem('csd')||'null');if(s)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('csd',JSON.stringify(st))}catch(e){}};
+const j=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(r.status===429?'Too many requests. Wait a minute and press Refresh.':'Data request failed ('+r.status+')');return r.json()};
+const money=n=>n==null?'-':new Intl.NumberFormat(undefined,{style:'currency',currency:st.cur.toUpperCase(),maximumFractionDigits:n<1?6:2}).format(n);
+const pct=n=>n==null?'-':`<span class="${n>=0?'up':'down'}">${n>=0?'+':''}${n.toFixed(1)}%</span>`;
+
+function sma(a,n){if(a.length<n)return null;let s=0;for(let i=a.length-n;i<a.length;i++)s+=a[i];return s/n}
+function rsi(a,n){
+  if(a.length<n+1)return null;
+  let g=0,l=0;
+  for(let i=1;i<=n;i++){const d=a[i]-a[i-1];d>=0?g+=d:l-=d}
+  g/=n;l/=n;
+  for(let i=n+1;i<a.length;i++){const d=a[i]-a[i-1];g=(g*(n-1)+Math.max(d,0))/n;l=(l*(n-1)+Math.max(-d,0))/n}
+  return l===0?100:100-100/(1+g/l);
+}
+
+function analyse(c,h){
+  const sp=(c.sparkline_in_7d&&c.sparkline_in_7d.price)||[];
+  const r=rsi(sp,14),s24=sma(sp,24),s72=sma(sp,72);
+  const d7=c.price_change_percentage_7d_in_currency;
+  const pl=h.buy>0?(c.current_price/h.buy-1)*100:null;
+  let score=0;const why=[];
+  if(r!=null){
+    if(r<30){score+=2;why.push(`RSI ${r.toFixed(0)}: oversold, bounce possible`)}
+    else if(r>70){score-=2;why.push(`RSI ${r.toFixed(0)}: overbought, pullback risk`)}
+    else why.push(`RSI ${r.toFixed(0)}: neutral`)
+  }
+  if(s24&&s72){
+    if(s24>s72){score+=1;why.push('Short-term trend is above medium-term (uptrend)')}
+    else{score-=1;why.push('Short-term trend is below medium-term (downtrend)')}
+  }
+  if(d7!=null){
+    if(d7>15){score-=1;why.push(`Up ${d7.toFixed(0)}% this week: price looks stretched`)}
+    else if(d7<-15){score+=.5;why.push(`Down ${Math.abs(d7).toFixed(0)}% this week: deep dip`)}
+  }
+  if(pl!=null){
+    if(pl>60){score-=1;why.push(`Up ${pl.toFixed(0)}% on your cost: consider booking partial profit`)}
+    else if(pl<-35)why.push(`Down ${Math.abs(pl).toFixed(0)}% on your cost: review why you hold it`)
+  }
+  const label=score>=2?['Accumulate','buy']:score<=-2?['Reduce','sell']:['Hold','hold'];
+  return{label,why,pl};
+}
+
+function mood(m,g,f){
+  const btc=m.find(c=>c.id==='bitcoin');
+  const g24=g.market_cap_change_percentage_24h_usd;
+  const b7=btc?btc.price_change_percentage_7d_in_currency:null;
+  const sp=btc&&btc.sparkline_in_7d?btc.sparkline_in_7d.price:[];
+  const up=sma(sp,24)&&sma(sp,72)?sma(sp,24)>sma(sp,72):null;
+  let s=0;
+  if(g24>1)s++;else if(g24<-1)s--;
+  if(b7>3)s++;else if(b7<-3)s--;
+  if(up===true)s++;else if(up===false)s--;
+  const fv=f?+f.value:null;
+  let title=s>=2?'Market is bullish':s<=-2?'Market is bearish':'Market is sideways';
+  let text=s>=2?'Total market cap and Bitcoin are both trending up.':s<=-2?'Total market cap and Bitcoin are trending down. Be careful with new buys.':'No clear direction. Patience and position sizing matter more than speed.';
+  if(fv!=null){
+    if(fv<=25)text+=' Sentiment is in extreme fear, which has often been a better time to accumulate gradually than to panic sell.';
+    else if(fv>=75)text+=' Sentiment is in greed territory, so take extra care before chasing pumps.';
+  }
+  const stats=[
+    [g24==null?'-':(g24>=0?'+':'')+g24.toFixed(1)+'%','Market cap, 24h'],
+    [b7==null?'-':(b7>=0?'+':'')+b7.toFixed(1)+'%','Bitcoin, 7d'],
+    [g.market_cap_percentage&&g.market_cap_percentage.btc?g.market_cap_percentage.btc.toFixed(1)+'%':'-','Bitcoin dominance'],
+    [fv==null?'-':fv+' ('+esc(f.value_classification)+')','Fear and Greed']
+  ];
+  $('#mood').textContent=title;
+  $('#moodText').textContent=text;
+  $('#stats').innerHTML=stats.map(x=>`<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+}
+
+function render(m){
+  const by=Object.fromEntries(m.map(c=>[c.id,c]));
+  let value=0,cost=0;
+  const rows=st.holdings.map((h,i)=>{
+    const c=by[h.id];
+    if(!c)return `<tr><td>${esc(h.name)}</td><td colspan="5">No data right now</td><td><button class="ghost" data-rm="${i}">Remove</button></td></tr>`;
+    const v=c.current_price*h.qty;value+=v;if(h.buy>0)cost+=h.buy*h.qty;
+    const a=analyse(c,h);
+    const plAmt=h.buy>0?v-h.buy*h.qty:null;
+    return `<tr>
+      <td><b>${esc(h.name)}</b><br><span class="note">${esc(h.sym.toUpperCase())} · ${h.qty}</span></td>
+      <td class="num">${money(c.current_price)}</td>
+      <td class="num">${pct(c.price_change_percentage_24h_in_currency)}<br>${pct(c.price_change_percentage_7d_in_currency)}</td>
+      <td class="num">${money(v)}</td>
+      <td class="num">${plAmt==null?'-':money(plAmt)+'<br>'+pct(a.pl)}</td>
+      <td><span class="tag ${a.label[1]}">${a.label[0]}</span><ul class="why">${a.why.map(w=>'<li>'+esc(w)+'</li>').join('')}</ul></td>
+      <td><button class="ghost" data-rm="${i}">Remove</button></td></tr>`;
+  });
+  $('#rows').innerHTML=rows.join('');
+  $('#empty').style.display=st.holdings.length?'none':'block';
+  const tot=cost>0?(value/cost-1)*100:null;
+  $('#sum').innerHTML=st.holdings.length?`<div><b>${money(value)}</b><span>Portfolio value</span></div><div><b>${cost>0?money(value-cost):'-'}</b><span>Total profit / loss</span></div><div><b>${pct(tot)}</b><span>Return on cost</span></div>`:'';
+}
+
+async function refresh(){
+  $('#err').innerHTML='';
+  const ids=[...new Set(['bitcoin',...st.holdings.map(h=>h.id)])].join(',');
+  try{
+    const [m,g,f]=await Promise.all([
+      j(`${API}/coins/markets?vs_currency=${st.cur}&ids=${encodeURIComponent(ids)}&sparkline=true&price_change_percentage=24h,7d`),
+      j(`${API}/global`),
+      j('https://api.alternative.me/fng/?limit=1').catch(()=>null)
+    ]);
+    mood(m,g.data,f&&f.data&&f.data[0]);
+    render(m);
+  }catch(e){
+    $('#err').innerHTML=`<div class="err">${esc(e.message==='Failed to fetch'||!e.message?'Could not load live data. Open this file in Chrome or Safari (not inside a preview), or host it online, and check your internet.':e.message)}</div>`;
+  }
+}
+
+async function search(){
+  const q=$('#q').value.trim();if(!q)return;
+  try{
+    const r=await j(`${API}/search?query=${encodeURIComponent(q)}`);
+    $('#results').innerHTML=r.coins.slice(0,6).map(c=>`<button type="button" data-id="${esc(c.id)}" data-sym="${esc(c.symbol)}" data-name="${esc(c.name)}">${esc(c.name)} (${esc(c.symbol)})</button>`).join('')||'<span class="note">No coin found.</span>';
+  }catch(e){$('#err').innerHTML=`<div class="err">${esc(e.message)}</div>`}
+}
+
+$('#results').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  picked={id:b.dataset.id,sym:b.dataset.sym,name:b.dataset.name};
+  $('#picked').textContent='Selected: '+picked.name;
+});
+$('#search').onclick=search;
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter')search()});
+$('#add').onclick=async()=>{
+  const qty=parseFloat($('#qty').value),buy=parseFloat($('#buy').value)||0;
+  if(!picked&&$('#q').value.trim()){
+    try{
+      const r=await j(`${API}/search?query=${encodeURIComponent($('#q').value.trim())}`);
+      const c=r.coins[0];if(c)picked={id:c.id,sym:c.symbol,name:c.name};
+    }catch(e){$('#err').innerHTML=`<div class="err">${esc(e.message==='Failed to fetch'?'Internet or API blocked. Open this file in Chrome or Safari, or host it online.':e.message)}</div>`;return}
+  }
+  if(!picked){$('#err').innerHTML='<div class="err">First type a coin name (e.g. bitcoin) in the search box.</div>';return}
+  if(!(qty>0)){$('#err').innerHTML='<div class="err">Enter the quantity you hold (greater than 0).</div>';return}
+  const ex=st.holdings.find(h=>h.id===picked.id);
+  if(ex){ // merge with weighted average cost
+    const tq=ex.qty+qty;ex.buy=tq>0?((ex.buy*ex.qty)+(buy*qty))/tq:0;ex.qty=tq;
+  }else st.holdings.push({...picked,qty,buy});
+  save();picked=null;
+  ['#picked','#results'].forEach(s=>$(s).innerHTML='');
+  ['#q','#qty','#buy'].forEach(s=>$(s).value='');
+  refresh();
+};
+$('#rows').addEventListener('click',e=>{
+  const b=e.target.closest('[data-rm]');if(!b)return;
+  st.holdings.splice(+b.dataset.rm,1);save();refresh();
+});
+$('#cur').value=st.cur;
+$('#cur').onchange=e=>{st.cur=e.target.value;save();refresh()};
+$('#refresh').onclick=refresh;
+refresh();
+clearInterval(timer);timer=setInterval(refresh,120000);
+</script>
+</body>
+</html>
