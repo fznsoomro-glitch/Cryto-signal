@@ -48,6 +48,8 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 .why{margin:6px 0 0;padding-left:16px;color:var(--mute);font-size:13px}
 .empty,.note{color:var(--mute);font-size:14px}
 .err{background:var(--sellbg);color:var(--sell);padding:10px 12px;border-radius:8px;margin-bottom:12px}
+.chartHead{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:6px;font-weight:600}
+tr[data-view]{cursor:pointer}tr.sel{background:#f1f7f4}
 @media (prefers-reduced-motion:no-preference){.hero{transition:background .4s}}
 </style>
 </head>
@@ -84,6 +86,13 @@ th{font-size:13px;color:var(--mute);font-weight:600}
     <button id="add" type="button">Add to portfolio</button>
   </div>
   <p class="note">Buy price must be in the currency selected above. Your portfolio is saved only in this browser.</p>
+</section>
+
+<section class="panel" id="chartPanel">
+  <div class="chartHead" id="chartHead"></div>
+  <ul class="why" id="chartWhy"></ul>
+  <div id="chartBox"></div>
+  <p class="note">Teal line: price (7 days, hourly). Orange: 24h average. Blue: 72h average. Green dot: bullish crossover. Red dot: bearish crossover. Lower strip: RSI (below 30 oversold, above 70 overbought). Search any coin above, or tap a coin in your portfolio, to see its chart and signal.</p>
 </section>
 
 <section class="panel">
@@ -147,6 +156,52 @@ function analyse(c,h){
   return{label,why,pl};
 }
 
+function smaSeries(a,n){const o=Array(a.length).fill(null);let s=0;for(let i=0;i<a.length;i++){s+=a[i];if(i>=n)s-=a[i-n];if(i>=n-1)o[i]=s/n}return o}
+function rsiSeries(a,n){
+  const o=Array(a.length).fill(null);if(a.length<n+1)return o;
+  let g=0,l=0;
+  for(let i=1;i<=n;i++){const d=a[i]-a[i-1];d>=0?g+=d:l-=d}
+  g/=n;l/=n;o[n]=l===0?100:100-100/(1+g/l);
+  for(let i=n+1;i<a.length;i++){const d=a[i]-a[i-1];g=(g*(n-1)+Math.max(d,0))/n;l=(l*(n-1)+Math.max(-d,0))/n;o[i]=l===0?100:100-100/(1+g/l)}
+  return o;
+}
+function showChart(c,h){
+  const box=$('#chartBox');
+  if(!c){box.innerHTML='';$('#chartHead').innerHTML='';$('#chartWhy').innerHTML='';return}
+  const a=analyse(c,h);
+  $('#chartHead').innerHTML=`<h3 style="margin:0">${esc(c.name)}</h3><span class="tag ${a.label[1]}">${a.label[0]}</span><span>${money(c.current_price)}</span>`;
+  $('#chartWhy').innerHTML=a.why.map(w=>'<li>'+esc(w)+'</li>').join('');
+  const p=(c.sparkline_in_7d&&c.sparkline_in_7d.price)||[];
+  if(p.length<30){box.innerHTML='<p class="note">Not enough data for a chart.</p>';return}
+  const W=640,H=272,L=8,R=8,top=10,ph=170,rt=200,rh=60,n=p.length;
+  const mn=Math.min(...p),mx=Math.max(...p);
+  const X=i=>L+(W-L-R)*i/(n-1),Y=v=>top+ph*(1-(v-mn)/((mx-mn)||1)),RY=v=>rt+rh*(1-v/100);
+  const line=(arr,f)=>arr.map((v,i)=>v==null?'':X(i).toFixed(1)+','+f(v).toFixed(1)).filter(Boolean).join(' ');
+  const s24=smaSeries(p,24),s72=smaSeries(p,72),r=rsiSeries(p,14);
+  let dots='';
+  for(let i=1;i<n;i++){
+    if(s24[i-1]==null||s72[i-1]==null||s72[i]==null)continue;
+    const d0=s24[i-1]-s72[i-1],d1=s24[i]-s72[i];
+    if(d0<=0&&d1>0)dots+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(p[i]).toFixed(1)}" r="5" fill="#1a7f4b"/>`;
+    if(d0>=0&&d1<0)dots+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(p[i]).toFixed(1)}" r="5" fill="#b3372e"/>`;
+  }
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="7 day price chart with signals">
+    <polyline points="${line(p,Y)}" fill="none" stroke="#0f5c5a" stroke-width="2"/>
+    <polyline points="${line(s24,Y)}" fill="none" stroke="#c77d12" stroke-width="1.5"/>
+    <polyline points="${line(s72,Y)}" fill="none" stroke="#4a5fa8" stroke-width="1.5"/>
+    ${dots}
+    <text x="${L}" y="${top+10}" font-size="11" fill="#5f6f69">${esc(money(mx))}</text>
+    <text x="${L}" y="${top+ph-4}" font-size="11" fill="#5f6f69">${esc(money(mn))}</text>
+    <rect x="${L}" y="${rt}" width="${W-L-R}" height="${rh}" fill="#f1f5f3"/>
+    <line x1="${L}" x2="${W-R}" y1="${RY(30)}" y2="${RY(30)}" stroke="#1a7f4b" stroke-dasharray="4 4"/>
+    <line x1="${L}" x2="${W-R}" y1="${RY(70)}" y2="${RY(70)}" stroke="#b3372e" stroke-dasharray="4 4"/>
+    <polyline points="${line(r,RY)}" fill="none" stroke="#17231f" stroke-width="1.5"/>
+    <text x="${L+4}" y="${rt+12}" font-size="11" fill="#5f6f69">RSI 14</text>
+    <text x="${L}" y="${H-2}" font-size="11" fill="#5f6f69">7 days ago</text>
+    <text x="${W-R}" y="${H-2}" font-size="11" fill="#5f6f69" text-anchor="end">now</text>
+  </svg>`;
+}
+
 function mood(m,g,f){
   const btc=m.find(c=>c.id==='bitcoin');
   const g24=g.market_cap_change_percentage_24h_usd;
@@ -177,6 +232,7 @@ function mood(m,g,f){
 
 function render(m){
   const by=Object.fromEntries(m.map(c=>[c.id,c]));
+  const vid=st.view||(st.holdings[0]&&st.holdings[0].id)||'bitcoin';
   let value=0,cost=0;
   const rows=st.holdings.map((h,i)=>{
     const c=by[h.id];
@@ -184,7 +240,7 @@ function render(m){
     const v=c.current_price*h.qty;value+=v;if(h.buy>0)cost+=h.buy*h.qty;
     const a=analyse(c,h);
     const plAmt=h.buy>0?v-h.buy*h.qty:null;
-    return `<tr>
+    return `<tr data-view="${esc(h.id)}" class="${vid===h.id?'sel':''}">
       <td><b>${esc(h.name)}</b><br><span class="note">${esc(h.sym.toUpperCase())} · ${h.qty}</span></td>
       <td class="num">${money(c.current_price)}</td>
       <td class="num">${pct(c.price_change_percentage_24h_in_currency)}<br>${pct(c.price_change_percentage_7d_in_currency)}</td>
@@ -197,11 +253,12 @@ function render(m){
   $('#empty').style.display=st.holdings.length?'none':'block';
   const tot=cost>0?(value/cost-1)*100:null;
   $('#sum').innerHTML=st.holdings.length?`<div><b>${money(value)}</b><span>Portfolio value</span></div><div><b>${cost>0?money(value-cost):'-'}</b><span>Total profit / loss</span></div><div><b>${pct(tot)}</b><span>Return on cost</span></div>`:'';
+  showChart(by[vid],st.holdings.find(h=>h.id===vid)||{buy:0});
 }
 
 async function refresh(){
   $('#err').innerHTML='';
-  const ids=[...new Set(['bitcoin',...st.holdings.map(h=>h.id)])].join(',');
+  const ids=[...new Set(['bitcoin',st.view,...st.holdings.map(h=>h.id)].filter(Boolean))].join(',');
   try{
     const [m,g,f]=await Promise.all([
       j(`${API}/coins/markets?vs_currency=${st.cur}&ids=${encodeURIComponent(ids)}&sparkline=true&price_change_percentage=24h,7d`),
@@ -226,7 +283,8 @@ async function search(){
 $('#results').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   picked={id:b.dataset.id,sym:b.dataset.sym,name:b.dataset.name};
-  $('#picked').textContent='Selected: '+picked.name;
+  $('#picked').textContent='Selected: '+picked.name+'. Its chart and signal are shown below.';
+  st.view=picked.id;save();refresh();
 });
 $('#search').onclick=search;
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter')search()});
@@ -250,6 +308,8 @@ $('#add').onclick=async()=>{
   refresh();
 };
 $('#rows').addEventListener('click',e=>{
+  const row=e.target.closest('[data-view]');
+  if(row&&!e.target.closest('[data-rm]')){st.view=row.dataset.view;save();refresh();$('#chartPanel').scrollIntoView({behavior:'smooth'});return}
   const b=e.target.closest('[data-rm]');if(!b)return;
   st.holdings.splice(+b.dataset.rm,1);save();refresh();
 });
