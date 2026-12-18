@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#070d1a">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crypto Signal Desk</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070d1a;--card:#0e1829;--ink:#e8eef9;--mute:#8d9db5;--line:#1c2a44;--accent:#2ee6a6;--accent2:#4f8cff;--buy:#2ee6a6;--buybg:rgba(46,230,166,.14);--sell:#ff6b6b;--sellbg:rgba(255,107,107,.14);--hold:#ffc857;--holdbg:rgba(255,200,87,.14)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;background:radial-gradient(900px 500px at 85% -10%,rgba(79,140,255,.22),transparent 60%),radial-gradient(700px 500px at -10% 8%,rgba(46,230,166,.16),transparent 60%),var(--bg);background-attachment:fixed}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0;line-height:1.15}
+main{max-width:960px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+header h1{font-size:22px;display:flex;align-items:center;gap:10px}
+.logo{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04121c;font-size:16px}
+select,input,button{font:inherit}
+select,input{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#0a1424;color:var(--ink);min-width:0}
+input::placeholder{color:#62738d}
+button{border:0;border-radius:10px;padding:10px 16px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04121c;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--mute);padding:4px 8px;font-weight:500}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(79,140,255,.6);outline-offset:2px}
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:28px 22px;margin-bottom:14px;background:linear-gradient(135deg,#0d4a4f 0%,#14274f 55%,#2b1d52 100%);border:1px solid rgba(255,255,255,.1);box-shadow:0 20px 60px rgba(46,230,166,.12)}
+.hero[data-m=bear]{background:linear-gradient(135deg,#4a1627 0%,#1b1a3d 60%,#14274f 100%);box-shadow:0 20px 60px rgba(255,107,107,.12)}
+.hero[data-m=flat]{background:linear-gradient(135deg,#3a3417 0%,#14274f 60%,#1b1a3d 100%);box-shadow:0 20px 60px rgba(255,200,87,.10)}
+.hero::after{content:"";position:absolute;right:-90px;bottom:-130px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(46,230,166,.35),transparent 65%);pointer-events:none}
+.hero h2{position:relative;font-size:clamp(30px,7vw,52px);margin-bottom:10px;background:linear-gradient(90deg,#fff,#a8f5dc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{position:relative;margin:0;max-width:60ch;color:#d5e2f3}
+.stats{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:20px}
+.stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;backdrop-filter:blur(6px)}
+.stat b{display:block;font-size:20px}
+.stat span{font-size:13px;color:#b9c9de}
+.ticker{display:flex;gap:10px;overflow-x:auto;margin-bottom:16px;padding-bottom:2px}
+.tk{flex:1 0 150px;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.tk span{color:var(--mute);font-size:13px;font-weight:600}
+.tk b{font-size:18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.panel h3{font-size:19px;margin-bottom:12px}
+.sum{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:14px}
+.sum div b{display:block;font-size:22px}
+.sum div span{color:var(--mute);font-size:14px}
+.add{display:flex;gap:8px;flex-wrap:wrap}
+.add input{flex:1 1 120px}
+.results{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.results button{background:#16243c;color:var(--ink);font-weight:500}
+.picked{margin:8px 0 0;color:var(--accent);font-weight:600}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.num{white-space:nowrap}
+.up{color:var(--buy)}.down{color:var(--sell)}
+.tag{display:inline-block;padding:3px 12px;border-radius:99px;font-weight:700;font-size:14px}
+.tag.buy{background:var(--buybg);color:var(--buy)}
+.tag.sell{background:var(--sellbg);color:var(--sell)}
+.tag.hold{background:var(--holdbg);color:var(--hold)}
+.why{margin:6px 0 0;padding-left:16px;color:var(--mute);font-size:13px}
+.empty,.note{color:var(--mute);font-size:14px}
+.err{background:var(--sellbg);color:var(--sell);padding:10px 12px;border-radius:10px;margin-bottom:12px}
+.chartHead{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:6px;font-weight:600}
+tr[data-view]{cursor:pointer}tr[data-view]:hover{background:rgba(255,255,255,.03)}tr.sel{background:rgba(46,230,166,.08)}
+#toast{position:fixed;top:10px;left:10px;right:10px;z-index:50;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toastItem{pointer-events:auto;background:linear-gradient(135deg,#0d4a4f,#14274f);border:1px solid var(--accent);border-radius:12px;padding:12px 14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.chk{display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--mute);font-size:14px}
+.chk input{width:20px;height:20px;padding:0}
+.lv{margin-top:6px;font-size:13px;color:var(--ink)}.lv b.tp{color:var(--buy)}.lv b.sl{color:var(--sell)}.lv i{display:block;color:var(--mute);font-style:normal;margin-top:2px}
+.dashgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}.stat2{background:#0a1424;border:1px solid var(--line);border-radius:12px;padding:12px}.stat2 b{display:block;font-size:20px}.stat2 span{color:var(--mute);font-size:13px}details summary{cursor:pointer;color:var(--accent);font-weight:600;margin:12px 0}
+.runCards{display:grid;gap:10px;margin-bottom:14px}.rcard{background:#0a1424;border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer}.rtop{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;font-size:17px}.dirtag{padding:3px 10px;border-radius:8px;font-weight:800;font-size:12px;letter-spacing:.5px}.dirtag.long{background:var(--buybg);color:var(--buy)}.dirtag.short{background:var(--sellbg);color:var(--sell)}.bar{position:relative;height:8px;border-radius:99px;background:linear-gradient(90deg,#ff6b6b,#ffc857,#2ee6a6);margin:14px 0 4px}.bar i{position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;background:#fff;transform:translateX(-2px)}.barL{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}.rstat{font-size:14px;margin-top:6px}.rstat.bad{color:var(--sell);font-weight:600}.rstat.good{color:var(--buy);font-weight:600}
+.warn{background:rgba(255,200,87,.12);border:1px solid rgba(255,200,87,.4);color:#ffd98a;border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 12px}.limit{margin:10px 0 14px}.banner{padding:12px 14px;border-radius:12px;font-weight:600;margin-top:8px}.banner.stop{background:var(--sellbg);color:var(--sell);border:1px solid var(--sell)}.banner.ok{background:#0a1424;color:var(--mute);border:1px solid var(--line);font-weight:500}
+@media (prefers-reduced-motion:no-preference){.hero,.panel,.tk{animation:up .6s ease both}@keyframes up{from{opacity:0;transform:translateY(12px)}}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1><span class="logo">&#9670;</span> Crypto Signal Desk</h1>
+  <div>
+    <label class="note" for="cur">Currency </label>
+    <select id="cur"><option value="usd">USD</option><option value="inr">INR</option><option value="pkr">PKR</option></select>
+    <button id="refresh" type="button">Refresh</button>
+  </div>
+</header>
+
+<div id="err"></div>
+
+<section class="hero" id="hero">
+  <h2 id="mood">Loading market…</h2>
+  <p id="moodText">Fetching live data from CoinGecko.</p>
+  <div class="stats" id="stats"></div>
+</section>
+
+<div class="ticker" id="ticker"></div>
+
+<section class="panel" id="dashPanel">
+  <h3>My trading dashboard</h3>
+  <div class="dashgrid" id="dash"></div>
+  <div class="limit">
+    <div class="add"><input id="maxLoss" type="number" step="any" min="0" placeholder="Most I accept to lose today" aria-label="Daily loss limit"><button id="setLoss" type="button">Set daily limit</button></div>
+    <div class="banner ok" id="lossBanner" style="display:none"></div>
+  </div>
+  <h3 style="font-size:16px">Running trades</h3>
+  <div class="runCards" id="runCards"></div>
+  <h3 style="font-size:16px">Closed trades</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Coin</th><th>Buy to sell</th><th>Profit / loss</th><th>Date</th><th></th></tr></thead>
+    <tbody id="closedRows"></tbody>
+  </table></div>
+  <p class="empty" id="noClosed">No closed trades yet. Press Close on a running trade below, or log a finished one here.</p>
+  <details><summary>Log a finished trade</summary>
+    <div class="add">
+      <input id="ctName" placeholder="Coin (e.g. DOT)" aria-label="Coin">
+      <input id="ctQty" type="number" step="any" min="0" placeholder="Quantity" aria-label="Quantity">
+      <input id="ctBuy" type="number" step="any" min="0" placeholder="Buy price" aria-label="Buy price">
+      <input id="ctSell" type="number" step="any" min="0" placeholder="Sell price" aria-label="Sell price">
+      <button id="ctAdd" type="button">Save closed trade</button>
+    </div>
+  </details>
+  <p class="note">All amounts are in the currency chosen at the top. Everything is saved only in this browser.</p>
+</section>
+
+<section class="panel" id="scanPanel">
+  <h3>Important coins scanner and alerts</h3>
+  <div class="add">
+    <select id="scanTf" aria-label="Timeframe"><option value="15m">15 min</option><option value="1h" selected>1 hour</option><option value="4h">4 hours</option></select>
+    <button id="scanBtn" type="button">Scan now</button>
+  </div>
+  <label class="chk"><input type="checkbox" id="auto"> Auto-scan every 5 minutes and alert me when a new signal forms</label>
+  <label class="chk"><input type="checkbox" id="showShort"> Also show SHORT signals (futures only, very risky)</label>
+  <p class="note" id="scanStatus">Press Scan now to check the important coins (BTC, ETH, BNB, SOL, XRP and more) plus your own portfolio coins.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Coin</th><th>Price (USDT)</th><th>24h</th><th>Signal</th></tr></thead>
+    <tbody id="scanRows"></tbody>
+  </table></div>
+  <p class="note">LONG means betting the price rises (a normal buy). SHORT means betting it falls and needs futures trading, which is very risky with leverage; spot traders simply avoid or sell. Alerts work only while this page stays open in your browser. Signals are automated technical readings, not advice.</p>
+</section>
+<div id="toast"></div>
+
+<section class="panel">
+  <h3>Start a new trade</h3>
+  <p class="warn">Never use leverage. Leverage is what liquidates an account. Many Binance pairs also need a minimum order of around 5 USDT, so check the minimum in the Binance app before you deposit a small amount.</p>
+  <div class="add">
+    <input id="q" placeholder="Search coin (e.g. solana)" aria-label="Search coin">
+    <button id="search" type="button">Search</button>
+  </div>
+  <div class="results" id="results"></div>
+  <p class="picked" id="picked"></p>
+  <div class="add" style="margin-top:10px">
+    <select id="dir" aria-label="Direction"><option value="long">LONG (price will rise)</option><option value="short">SHORT (price will fall)</option></select>
+    <button id="fill" type="button">Suggest entry, TP and SL</button>
+  </div>
+  <div class="add" style="margin-top:10px">
+    <input id="qty" type="number" step="any" min="0" placeholder="Quantity (coins)" aria-label="Quantity">
+    <input id="buy" type="number" step="any" min="0" placeholder="Entry price" aria-label="Entry price">
+    <input id="tp" type="number" step="any" min="0" placeholder="Take profit (TP)" aria-label="Take profit">
+    <input id="sl" type="number" step="any" min="0" placeholder="Stop loss (SL)" aria-label="Stop loss">
+    <button id="add" type="button">Start trade</button>
+  </div>
+  <p class="note">Buy price must be in the currency selected above. Your portfolio is saved only in this browser.</p>
+</section>
+
+<section class="panel" id="chartPanel">
+  <div class="chartHead" id="chartHead"></div>
+  <ul class="why" id="chartWhy"></ul>
+  <div class="lv" id="chartLv"></div>
+  <div id="chartBox"></div>
+  <p class="note">Teal line: price (7 days, hourly). Orange: 24h average. Blue: 72h average. Green dot: bullish crossover. Red dot: bearish crossover. Lower strip: RSI (below 30 oversold, above 70 overbought). Search any coin above, or tap a coin in your portfolio, to see its chart and signal.</p>
+</section>
+
+<section class="panel">
+  <h3>Running trades (portfolio) and signals</h3>
+  <div class="sum" id="sum"></div>
+  <div class="scroll"><table>
+    <thead><tr><th>Coin</th><th>Price</th><th>24h / 7d</th><th>Value</th><th>Profit / loss</th><th>Signal</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <p class="empty" id="empty">No coins yet. Search and add your first holding above.</p>
+</section>
+
+<p class="note">Signals come from RSI (14), a 24h vs 72h moving average on the last 7 days of hourly prices, 7-day move and your cost basis. They are an automated technical reading, not financial advice. Crypto is volatile: never invest money you cannot afford to lose.</p>
+</main>
+
+<script>
+const API='https://api.coingecko.com/api/v3';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let st={cur:'usd',holdings:[],closed:[]},picked=null,timer=null;
+try{const s=JSON.parse(localStorage.getItem('csd')||'null');if(s)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('csd',JSON.stringify(st))}catch(e){}};
+const j=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(r.status===429?'Too many requests. Wait a minute and press Refresh.':'Data request failed ('+r.status+')');return r.json()};
+const money=n=>n==null?'-':new Intl.NumberFormat(undefined,{style:'currency',currency:st.cur.toUpperCase(),maximumFractionDigits:n<1?6:2}).format(n);
+const pct=n=>n==null?'-':`<span class="${n>=0?'up':'down'}">${n>=0?'+':''}${n.toFixed(1)}%</span>`;
+
+function sma(a,n){if(a.length<n)return null;let s=0;for(let i=a.length-n;i<a.length;i++)s+=a[i];return s/n}
+function rsi(a,n){
+  if(a.length<n+1)return null;
+  let g=0,l=0;
+  for(let i=1;i<=n;i++){const d=a[i]-a[i-1];d>=0?g+=d:l-=d}
+  g/=n;l/=n;
+  for(let i=n+1;i<a.length;i++){const d=a[i]-a[i-1];g=(g*(n-1)+Math.max(d,0))/n;l=(l*(n-1)+Math.max(-d,0))/n}
+  return l===0?100:100-100/(1+g/l);
+}
+
+function analyse(c,h){
+  const sp=(c.sparkline_in_7d&&c.sparkline_in_7d.price)||[];
+  const r=rsi(sp,14),s24=sma(sp,24),s72=sma(sp,72);
+  const d7=c.price_change_percentage_7d_in_currency;
+  const pl=h.buy>0?(c.current_price/h.buy-1)*100*(h.dir==='short'?-1:1):null;
+  let score=0;const why=[];
+  if(r!=null){
+    if(r<30){score+=2;why.push(`RSI ${r.toFixed(0)}: oversold, bounce possible`)}
+    else if(r>70){score-=2;why.push(`RSI ${r.toFixed(0)}: overbought, pullback risk`)}
+    else why.push(`RSI ${r.toFixed(0)}: neutral`)
+  }
+  if(s24&&s72){
+    if(s24>s72){score+=1;why.push('Short-term trend is above medium-term (uptrend)')}
+    else{score-=1;why.push('Short-term trend is below medium-term (downtrend)')}
+  }
+  if(d7!=null){
+    if(d7>15){score-=1;why.push(`Up ${d7.toFixed(0)}% this week: price looks stretched`)}
+    else if(d7<-15){score+=.5;why.push(`Down ${Math.abs(d7).toFixed(0)}% this week: deep dip`)}
+  }
+  if(pl!=null){
+    if(pl>60){score-=1;why.push(`Up ${pl.toFixed(0)}% on your cost: consider booking partial profit`)}
+    else if(pl<-35)why.push(`Down ${Math.abs(pl).toFixed(0)}% on your cost: review why you hold it`)
+  }
+  const label=score>=2?['Accumulate','buy']:score<=-2?['Reduce','sell']:['Hold','hold'];
+  return{label,why,pl};
+}
+
+function smaSeries(a,n){const o=Array(a.length).fill(null);let s=0;for(let i=0;i<a.length;i++){s+=a[i];if(i>=n)s-=a[i-n];if(i>=n-1)o[i]=s/n}return o}
+function rsiSeries(a,n){
+  const o=Array(a.length).fill(null);if(a.length<n+1)return o;
+  let g=0,l=0;
+  for(let i=1;i<=n;i++){const d=a[i]-a[i-1];d>=0?g+=d:l-=d}
+  g/=n;l/=n;o[n]=l===0?100:100-100/(1+g/l);
+  for(let i=n+1;i<a.length;i++){const d=a[i]-a[i-1];g=(g*(n-1)+Math.max(d,0))/n;l=(l*(n-1)+Math.max(-d,0))/n;o[i]=l===0?100:100-100/(1+g/l)}
+  return o;
+}
+function showChart(c,h){
+  const box=$('#chartBox');
+  if(!c){box.innerHTML='';$('#chartHead').innerHTML='';$('#chartWhy').innerHTML='';return}
+  const a=analyse(c,h);
+  $('#chartHead').innerHTML=`<h3 style="margin:0">${esc(c.name)}</h3><span class="tag ${a.label[1]}">${a.label[0]}</span><span>${money(c.current_price)}</span>`;
+  $('#chartWhy').innerHTML=a.why.map(w=>'<li>'+esc(w)+'</li>').join('');
+  $('#chartLv').innerHTML=tradeLv(c,h,a);
+  const p=(c.sparkline_in_7d&&c.sparkline_in_7d.price)||[];
+  if(p.length<30){box.innerHTML='<p class="note">Not enough data for a chart.</p>';return}
+  const W=640,H=272,L=8,R=8,top=10,ph=170,rt=200,rh=60,n=p.length;
+  const mn=Math.min(...p),mx=Math.max(...p);
+  const X=i=>L+(W-L-R)*i/(n-1),Y=v=>top+ph*(1-(v-mn)/((mx-mn)||1)),RY=v=>rt+rh*(1-v/100);
+  const line=(arr,f)=>arr.map((v,i)=>v==null?'':X(i).toFixed(1)+','+f(v).toFixed(1)).filter(Boolean).join(' ');
+  const s24=smaSeries(p,24),s72=smaSeries(p,72),r=rsiSeries(p,14);
+  let dots='';
+  for(let i=1;i<n;i++){
+    if(s24[i-1]==null||s72[i-1]==null||s72[i]==null)continue;
+    const d0=s24[i-1]-s72[i-1],d1=s24[i]-s72[i];
+    if(d0<=0&&d1>0)dots+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(p[i]).toFixed(1)}" r="5" fill="#2ee6a6"/>`;
+    if(d0>=0&&d1<0)dots+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(p[i]).toFixed(1)}" r="5" fill="#ff6b6b"/>`;
+  }
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="7 day price chart with signals">
+    <polyline points="${line(p,Y)}" fill="none" stroke="#2ee6a6" stroke-width="2"/>
+    <polyline points="${line(s24,Y)}" fill="none" stroke="#ffb454" stroke-width="1.5"/>
+    <polyline points="${line(s72,Y)}" fill="none" stroke="#7aa2ff" stroke-width="1.5"/>
+    ${dots}
+    <text x="${L}" y="${top+10}" font-size="11" fill="#8d9db5">${esc(money(mx))}</text>
+    <text x="${L}" y="${top+ph-4}" font-size="11" fill="#8d9db5">${esc(money(mn))}</text>
+    <rect x="${L}" y="${rt}" width="${W-L-R}" height="${rh}" fill="#0a1424"/>
+    <line x1="${L}" x2="${W-R}" y1="${RY(30)}" y2="${RY(30)}" stroke="#2ee6a6" stroke-dasharray="4 4"/>
+    <line x1="${L}" x2="${W-R}" y1="${RY(70)}" y2="${RY(70)}" stroke="#ff6b6b" stroke-dasharray="4 4"/>
+    <polyline points="${line(r,RY)}" fill="none" stroke="#e8eef9" stroke-width="1.5"/>
+    <text x="${L+4}" y="${rt+12}" font-size="11" fill="#8d9db5">RSI 14</text>
+    <text x="${L}" y="${H-2}" font-size="11" fill="#8d9db5">7 days ago</text>
+    <text x="${W-R}" y="${H-2}" font-size="11" fill="#8d9db5" text-anchor="end">now</text>
+  </svg>`;
+}
+
+function mood(m,g,f){
+  const btc=m.find(c=>c.id==='bitcoin');
+  const g24=g.market_cap_change_percentage_24h_usd;
+  const b7=btc?btc.price_change_percentage_7d_in_currency:null;
+  const sp=btc&&btc.sparkline_in_7d?btc.sparkline_in_7d.price:[];
+  const up=sma(sp,24)&&sma(sp,72)?sma(sp,24)>sma(sp,72):null;
+  let s=0;
+  if(g24>1)s++;else if(g24<-1)s--;
+  if(b7>3)s++;else if(b7<-3)s--;
+  if(up===true)s++;else if(up===false)s--;
+  const fv=f?+f.value:null;
+  let title=s>=2?'Market is bullish':s<=-2?'Market is bearish':'Market is sideways';
+  let text=s>=2?'Total market cap and Bitcoin are both trending up.':s<=-2?'Total market cap and Bitcoin are trending down. Be careful with new buys.':'No clear direction. Patience and position sizing matter more than speed.';
+  if(fv!=null){
+    if(fv<=25)text+=' Sentiment is in extreme fear, which has often been a better time to accumulate gradually than to panic sell.';
+    else if(fv>=75)text+=' Sentiment is in greed territory, so take extra care before chasing pumps.';
+  }
+  const stats=[
+    [g24==null?'-':(g24>=0?'+':'')+g24.toFixed(1)+'%','Market cap, 24h'],
+    [b7==null?'-':(b7>=0?'+':'')+b7.toFixed(1)+'%','Bitcoin, 7d'],
+    [g.market_cap_percentage&&g.market_cap_percentage.btc?g.market_cap_percentage.btc.toFixed(1)+'%':'-','Bitcoin dominance'],
+    [fv==null?'-':fv+' ('+esc(f.value_classification)+')','Fear and Greed']
+  ];
+  $('#mood').textContent=title;
+  $('#hero').dataset.m=s>=2?'bull':s<=-2?'bear':'flat';
+  $('#moodText').textContent=text;
+  $('#stats').innerHTML=stats.map(x=>`<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+}
+
+function render(m){
+  const by=Object.fromEntries(m.map(c=>[c.id,c]));
+  $('#ticker').innerHTML=['bitcoin','ethereum','solana'].filter(i=>by[i]).map(i=>{const c=by[i];return `<div class="tk"><span>${esc(c.symbol.toUpperCase())}</span><b>${money(c.current_price)}</b>${pct(c.price_change_percentage_24h_in_currency)}</div>`}).join('');
+  const vid=st.view||(st.holdings[0]&&st.holdings[0].id)||'bitcoin';
+  let value=0,cost=0,vk=0;
+  const rows=st.holdings.map((h,i)=>{
+    const c=by[h.id];
+    if(!c)return `<tr><td>${esc(h.name)}</td><td colspan="5">No data right now</td><td><button class="ghost" data-rm="${i}">Remove</button></td></tr>`;
+    const sg=h.dir==='short'?-1:1;
+    const plAmt=h.buy>0?sg*(c.current_price-h.buy)*h.qty:null;
+    const v=h.buy>0?h.buy*h.qty+plAmt:c.current_price*h.qty;value+=v;if(h.buy>0){cost+=h.buy*h.qty;vk+=v}
+    const a=analyse(c,h);
+    return `<tr data-view="${esc(h.id)}" class="${vid===h.id?'sel':''}">
+      <td><b>${esc(h.name)}</b> <span class="dirtag ${sg<0?'short':'long'}">${sg<0?'SHORT':'LONG'}</span><br><span class="note">${esc(h.sym.toUpperCase())} · ${h.qty}</span></td>
+      <td class="num">${money(c.current_price)}</td>
+      <td class="num">${pct(c.price_change_percentage_24h_in_currency)}<br>${pct(c.price_change_percentage_7d_in_currency)}</td>
+      <td class="num">${money(v)}</td>
+      <td class="num">${plAmt==null?'-':money(plAmt)+'<br>'+pct(a.pl)}</td>
+      <td><span class="tag ${a.label[1]}">${a.label[0]}</span><ul class="why">${a.why.map(w=>'<li>'+esc(w)+'</li>').join('')}</ul><div class="lv">${tradeLv(c,h,a)}</div></td>
+      <td><button class="ghost" data-close="${i}">Close</button><br><button class="ghost" data-rm="${i}">Remove</button></td></tr>`;
+  });
+  $('#rows').innerHTML=rows.join('');
+  $('#empty').style.display=st.holdings.length?'none':'block';
+  const tot=cost>0?(value/cost-1)*100:null;
+  $('#sum').innerHTML=st.holdings.length?`<div><b>${money(value)}</b><span>Portfolio value</span></div><div><b>${cost>0?money(value-cost):'-'}</b><span>Total profit / loss</span></div><div><b>${pct(tot)}</b><span>Return on cost</span></div>`:'';
+  showChart(by[vid],st.holdings.find(h=>h.id===vid)||{buy:0});
+  dash(value,vk,cost);
+  window.lastBy=by;runCards(by);
+}
+
+async function refresh(){
+  $('#err').innerHTML='';
+  const ids=[...new Set(['bitcoin','ethereum','solana',st.view,...st.holdings.map(h=>h.id)].filter(Boolean))].join(',');
+  try{
+    const [m,g,f]=await Promise.all([
+      j(`${API}/coins/markets?vs_currency=${st.cur}&ids=${encodeURIComponent(ids)}&sparkline=true&price_change_percentage=24h,7d`),
+      j(`${API}/global`),
+      j('https://api.alternative.me/fng/?limit=1').catch(()=>null)
+    ]);
+    mood(m,g.data,f&&f.data&&f.data[0]);
+    render(m);
+  }catch(e){
+    $('#err').innerHTML=`<div class="err">${esc(e.message==='Failed to fetch'||!e.message?'Could not load live data. Open this file in Chrome or Safari (not inside a preview), or host it online, and check your internet.':e.message)}</div>`;
+  }
+}
+
+async function search(){
+  const q=$('#q').value.trim();if(!q)return;
+  try{
+    const r=await j(`${API}/search?query=${encodeURIComponent(q)}`);
+    $('#results').innerHTML=r.coins.slice(0,6).map(c=>`<button type="button" data-id="${esc(c.id)}" data-sym="${esc(c.symbol)}" data-name="${esc(c.name)}">${esc(c.name)} (${esc(c.symbol)})</button>`).join('')||'<span class="note">No coin found.</span>';
+  }catch(e){$('#err').innerHTML=`<div class="err">${esc(e.message)}</div>`}
+}
+
+$('#results').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  picked={id:b.dataset.id,sym:b.dataset.sym,name:b.dataset.name};
+  $('#picked').textContent='Selected: '+picked.name+'. Its chart and signal are shown below.';
+  st.view=picked.id;save();refresh().then(fillSuggest);
+});
+$('#search').onclick=search;
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter')search()});
+$('#add').onclick=async()=>{
+  const qty=parseFloat($('#qty').value),buy=parseFloat($('#buy').value)||0,dir=$('#dir').value,tp=parseFloat($('#tp').value)||0,sl=parseFloat($('#sl').value)||0;
+  if(!picked&&$('#q').value.trim()){
+    try{
+      const r=await j(`${API}/search?query=${encodeURIComponent($('#q').value.trim())}`);
+      const c=r.coins[0];if(c)picked={id:c.id,sym:c.symbol,name:c.name};
+    }catch(e){$('#err').innerHTML=`<div class="err">${esc(e.message==='Failed to fetch'?'Internet or API blocked. Open this file in Chrome or Safari, or host it online.':e.message)}</div>`;return}
+  }
+  if(!picked){$('#err').innerHTML='<div class="err">First type a coin name (e.g. bitcoin) in the search box.</div>';return}
+  if(!(qty>0)){$('#err').innerHTML='<div class="err">Enter the quantity you hold (greater than 0).</div>';return}
+  const sg=dir==='short'?-1:1;
+  if(buy>0&&((tp&&sg*(tp-buy)<=0)||(sl&&sg*(buy-sl)<=0))){$('#err').innerHTML='<div class="err">For a '+dir.toUpperCase()+', TP must be '+(sg>0?'above':'below')+' the entry price and SL must be '+(sg>0?'below':'above')+' it.</div>';return}
+  const ex=st.holdings.find(h=>h.id===picked.id&&(h.dir||'long')===dir);
+  if(ex){ // merge with weighted average cost
+    const tq=ex.qty+qty;ex.buy=tq>0?((ex.buy*ex.qty)+(buy*qty))/tq:0;ex.qty=tq;if(tp)ex.tp=tp;if(sl)ex.sl=sl;
+  }else st.holdings.push({...picked,qty,buy,dir,tp,sl});
+  save();picked=null;
+  ['#picked','#results'].forEach(s=>$(s).innerHTML='');
+  ['#q','#qty','#buy','#tp','#sl'].forEach(s=>$(s).value='');
+  refresh();
+};
+const rowsClick=e=>{
+  const row=e.target.closest('[data-view]');
+  if(row&&!e.target.closest('[data-rm],[data-close]')){st.view=row.dataset.view;save();refresh();$('#chartPanel').scrollIntoView({behavior:'smooth'});return}
+  const cb=e.target.closest('[data-close]');
+  if(cb){
+    const h=st.holdings[+cb.dataset.close];if(!h)return;
+    const sp=parseFloat(prompt('Sell price for '+h.name+' ('+st.cur.toUpperCase()+')?'));
+    if(!(sp>0))return;
+    (st.closed=st.closed||[]).push({name:h.name,sym:h.sym,qty:h.qty,buy:h.buy,dir:h.dir||'long',sell:sp,date:new Date().toISOString().slice(0,10)});
+    st.holdings.splice(+cb.dataset.close,1);save();refresh();return;
+  }
+  const b=e.target.closest('[data-rm]');if(!b)return;
+  st.holdings.splice(+b.dataset.rm,1);save();refresh();
+};
+$('#rows').addEventListener('click',rowsClick);$('#runCards').addEventListener('click',rowsClick);
+
+const BN=['https://data-api.binance.vision','https://api.binance.com'];
+async function bj(path){let err;for(const b of BN){try{const r=await fetch(b+path);if(r.ok)return await r.json();err=new Error('Binance error '+r.status)}catch(e){err=e}}throw err||new Error('Binance unreachable')}
+const BADPAIR=/(UP|DOWN|BULL|BEAR)USDT$/,STABLE=/^(USDC|FDUSD|TUSD|BUSD|DAI|USDP|AEUR|EUR|USD1|XUSD|RLUSD)USDT$/;
+const MAJORS=['BTC','ETH','BNB','SOL','XRP','ADA','DOGE','TRX','AVAX','LINK','DOT','LTC','TON','SHIB','BCH','NEAR','UNI','ATOM','POL','APT','ARB','OP','SUI','INJ','FIL'];
+let scanTimer=null,prevSig=null,scanning=false;
+const fmtP=v=>(v<1?v.toFixed(6):v<100?v.toFixed(3):v.toFixed(2));
+function scoreCoin(x,k){
+  const cl=k.map(r=>+r[4]),r=rsi(cl,14),f=smaSeries(cl,9),sw=smaSeries(cl,21),L=cl.length;
+  let up=false,dn=false,sc=0;const why=[];
+  for(let i=L-3;i<L;i++){if(f[i-1]==null||sw[i-1]==null||sw[i]==null)continue;const a=f[i-1]-sw[i-1],b=f[i]-sw[i];if(a<=0&&b>0)up=true;if(a>=0&&b<0)dn=true}
+  if(r!=null){if(r<30){sc+=2;why.push('RSI '+r.toFixed(0)+' oversold')}else if(r>70){sc-=2;why.push('RSI '+r.toFixed(0)+' overbought')}else why.push('RSI '+r.toFixed(0))}
+  if(f[L-1]!=null&&sw[L-1]!=null){if(f[L-1]>sw[L-1]){sc+=1;why.push('uptrend')}else{sc-=1;why.push('downtrend')}}
+  if(up){sc+=2;why.push('fresh bullish crossover')}
+  if(dn){sc-=2;why.push('fresh bearish crossover')}
+  let atr=0;for(let i=L-14;i<L;i++){const h=+k[i][2],l=+k[i][3],pc=cl[i-1];atr+=Math.max(h-l,Math.abs(h-pc),Math.abs(l-pc))}atr/=14;
+  const label=sc>=3?'buy':sc<=-3?'sell':'hold',px=+x.lastPrice,d=label==='sell'?-1:1;
+  return{sym:x.symbol.replace('USDT',''),price:px,ch:+x.priceChangePercent,sc,why,label,tp:px+d*2*atr,sl:px-d*atr,tpPct:2*atr/px*100};
+}
+function atrApprox(c){const p=(c.sparkline_in_7d&&c.sparkline_in_7d.price)||[];if(p.length<16)return null;let t=0;for(let i=p.length-14;i<p.length;i++)t+=Math.abs(p[i]-p[i-1]);return t/14*1.6}
+function tradeLv(c,h,a){
+  const atr=atrApprox(c);if(!atr)return '';
+  const px=c.current_price,lab=a.label[1];let o='';
+  if(lab==='buy')o+=`Setup: <b>LONG</b> (buy). Entry now ${money(px)} · TP <b class="tp">${money(px+2*atr)}</b> · SL <b class="sl">${money(px-atr)}</b>`;
+  else if(lab==='sell')o+=`Setup: <b>SHORT</b> (sell). Entry now ${money(px)} · TP <b class="tp">${money(px-2*atr)}</b> · SL <b class="sl">${money(px+atr)}</b>`;
+  else o+='No clear long or short setup right now. Waiting is also a position.';
+  if(h&&h.buy>0){
+    const sg=h.dir==='short'?-1:1,tp=h.tp||h.buy+sg*2*atr,sl=h.sl||h.buy-sg*atr;
+    o+=`<br>Your ${sg<0?'SHORT':'LONG'} at ${money(h.buy)}: TP <b class="tp">${money(tp)}</b> · SL <b class="sl">${money(sl)}</b>`;
+    if(sg*(px-sl)<=0)o+='<i>Price is already beyond your stop-loss level. Decide the maximum loss you accept before it moves further.</i>';
+    else if(sg*(px-tp)>=0)o+='<i>Take-profit level reached. Consider booking some profit.</i>';
+  }
+  return o+'<i>Levels are ATR-based estimates (2:1 reward to risk), not guarantees. Never risk more than you can lose.</i>';
+}
+function notify(msg){
+  const t=$('#toast'),d=document.createElement('div');d.className='toastItem';d.textContent=msg;
+  d.onclick=()=>d.remove();t.appendChild(d);setTimeout(()=>d.remove(),30000);
+  try{if('Notification' in window&&Notification.permission==='granted')new Notification('Crypto Signal',{body:msg})}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+  try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();setTimeout(()=>o.stop(),250)}catch(e){}
+}
+async function scan(){
+  if(scanning)return;scanning=true;
+  const tf=$('#scanTf').value,st_=$('#scanStatus');
+  st_.textContent='Connecting to Binance...';
+  try{
+    const t=await bj('/api/v3/ticker/24hr');
+    const want=new Set([...MAJORS,...st.holdings.map(h=>h.sym.toUpperCase())].map(c=>c+'USDT'));
+    const list=t.filter(x=>want.has(x.symbol));
+    const out=[];let i=0,done=0;
+    const worker=async()=>{while(i<list.length){const x=list[i++];try{const k=await bj(`/api/v3/klines?symbol=${x.symbol}&interval=${tf}&limit=120`);out.push(scoreCoin(x,k))}catch(e){}done++;st_.textContent=`Scanning ${done}/${list.length} coins...`}};
+    await Promise.all([1,2,3,4,5].map(worker));
+    const all=out.filter(c=>c.label!=='hold');
+    const sig=all.filter(c=>c.tpPct>=0.8&&(c.label==='buy'||$('#showShort').checked)).sort((a,b)=>b.sc-a.sc);
+    const hidden=all.length-sig.length;
+    const cur={};out.forEach(c=>cur[c.sym]=c.label);
+    if(prevSig){
+      const mine=new Set(st.holdings.map(h=>h.sym.toUpperCase()));
+      out.forEach(c=>{
+        if(c.label==='buy'&&c.tpPct>=0.8&&prevSig[c.sym]!=='buy')notify('LONG signal forming: '+c.sym+' entry '+fmtP(c.price)+' TP '+fmtP(c.tp)+' SL '+fmtP(c.sl));
+        else if(c.label==='sell'&&prevSig[c.sym]!=='sell'&&mine.has(c.sym))notify('SHORT/SELL signal on your holding '+c.sym+': price '+fmtP(c.price)+', stop-loss idea '+fmtP(c.sl)+' ('+c.why.join(', ')+')');
+      });
+    }
+    prevSig=cur;
+    $('#scanRows').innerHTML=sig.map(c=>`<tr><td><b>${esc(c.sym)}</b></td><td class="num">${fmtP(c.price)}</td><td class="num">${pct(c.ch)}</td><td><span class="tag ${c.label==='buy'?'buy':'sell'}">${c.label==='buy'?'LONG (buy)':'SHORT (sell)'} · ${Math.abs(c.sc)>=4?'Strong':'Moderate'}</span><div class="lv">Entry <b>${fmtP(c.price)}</b> · TP <b class="tp">${fmtP(c.tp)}</b> · SL <b class="sl">${fmtP(c.sl)}</b><i>TP is ${c.tpPct.toFixed(1)}% away. Fees take about 0.2%.</i></div><ul class="why">${c.why.map(w=>'<li>'+esc(w)+'</li>').join('')}</ul></td></tr>`).join('')||'<tr><td colspan="4" class="note">No strong signals right now.</td></tr>';
+    st_.textContent=`Scanned ${out.length} coins at ${new Date().toLocaleTimeString()}. Showing ${sig.length} signal(s). ${hidden} weak or tiny-profit signal(s) hidden (TP must be at least 0.8% so fees do not eat it).`;
+  }catch(e){
+    st_.textContent='Could not reach Binance ('+(e.message||'network error')+'). Binance may be blocked on your network or country. Try another network or a VPN.';
+  }
+  scanning=false;
+}
+$('#scanBtn').onclick=scan;
+$('#showShort').onchange=scan;
+$('#auto').onchange=e=>{
+  clearInterval(scanTimer);
+  if(e.target.checked){
+    try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(x){}
+    scan();scanTimer=setInterval(scan,300000);
+  }
+};
+function dash(value,vk,cost){
+  const cl=st.closed||[];
+  const un=vk-cost,ur=cost>0?un/cost*100:null;
+  const re=cl.reduce((a,t)=>a+(t.dir==='short'?-1:1)*(t.sell-t.buy)*t.qty,0);
+  const wins=cl.filter(t=>(t.dir==='short'?-1:1)*(t.sell-t.buy)>0).length;
+  const cs=v=>`<span class="${v>=0?'up':'down'}">${v>=0?'+':''}${money(v)}</span>`;
+  const cards=[
+    [money(value),'Portfolio value now'],
+    [money(cost),'Invested in running trades'],
+    [cs(un)+(ur==null?'':' <small>('+ur.toFixed(1)+'%)</small>'),'Running trades profit / loss'],
+    [cs(re),'Booked profit / loss'],
+    [cs(un+re),'Total profit / loss'],
+    [st.holdings.length+' <small>('+st.holdings.filter(h=>h.dir!=='short').length+' long, '+st.holdings.filter(h=>h.dir==='short').length+' short)</small>','Trades running now'],
+    [cl.length?Math.round(wins/cl.length*100)+'%':'-','Win rate ('+cl.length+' closed)']
+  ];
+  $('#dash').innerHTML=cards.map(x=>`<div class="stat2"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  $('#closedRows').innerHTML=cl.map((t,i)=>{const sg=t.dir==='short'?-1:1,pl=sg*(t.sell-t.buy)*t.qty;return `<tr><td><b>${esc(t.name)}</b><br><span class="note">${t.qty}${sg<0?' · SHORT':''}</span></td><td class="num">${money(t.buy)} to ${money(t.sell)}</td><td class="num">${cs(pl)}<br>${pct(sg*(t.sell/t.buy-1)*100)}</td><td class="num">${esc(t.date||'')}</td><td><button class="ghost" data-delc="${i}">Delete</button></td></tr>`}).join('');
+  $('#noClosed').style.display=cl.length?'none':'block';
+  const today=new Date().toISOString().slice(0,10);
+  const tnet=cl.filter(t=>t.date===today).reduce((a,t)=>a+(t.dir==='short'?-1:1)*(t.sell-t.buy)*t.qty,0)+(un<0?un:0);
+  const lb=$('#lossBanner'),lim=st.maxLoss||0;
+  if(lim>0){
+    lb.style.display='block';
+    if(-tnet>=lim){lb.className='banner stop';lb.textContent='Daily loss limit reached ('+money(-tnet)+' of '+money(lim)+'). Stop trading for today. Come back tomorrow.'}
+    else{lb.className='banner ok';lb.textContent='Today net: '+(tnet>=0?'+':'')+money(tnet)+'. Limit: '+money(lim)+'.'}
+  }else lb.style.display='none';
+}
+$('#closedRows').addEventListener('click',e=>{const b=e.target.closest('[data-delc]');if(!b)return;st.closed.splice(+b.dataset.delc,1);save();refresh()});
+$('#ctAdd').onclick=()=>{
+  const q=parseFloat($('#ctQty').value),b=parseFloat($('#ctBuy').value),sp=parseFloat($('#ctSell').value),n=$('#ctName').value.trim();
+  if(!n||!(q>0)||!(b>0)||!(sp>0)){$('#err').innerHTML='<div class="err">Enter coin, quantity, buy price and sell price for the finished trade.</div>';return}
+  (st.closed=st.closed||[]).push({name:n.toUpperCase(),sym:n,qty:q,buy:b,sell:sp,date:new Date().toISOString().slice(0,10)});
+  save();['#ctName','#ctQty','#ctBuy','#ctSell'].forEach(x=>$(x).value='');refresh();
+};
+function runCards(by){
+  const box=$('#runCards');
+  if(!st.holdings.length){box.innerHTML='<p class="empty">No running trades. Start one below.</p>';return}
+  box.innerHTML=st.holdings.map((h,i)=>{
+    const c=by[h.id];if(!c)return '';
+    const sg=h.dir==='short'?-1:1,px=c.current_price,atr=atrApprox(c)||0,known=h.buy>0;
+    const tp=h.tp||(known&&atr?h.buy+sg*2*atr:0),sl=h.sl||(known&&atr?h.buy-sg*atr:0);
+    const pl=known?sg*(px-h.buy)*h.qty:0,pp=known?sg*(px/h.buy-1)*100:0;
+    let msg='Trade is running.',cls='';
+    if(tp&&sl){
+      if(sg*(px-sl)<=0){msg='Stop-loss level reached. Consider closing to limit the loss.';cls='bad'}
+      else if(sg*(px-tp)>=0){msg='Take-profit level reached. Consider booking profit.';cls='good'}
+      else msg=pl>=0?'In profit. Waiting for TP.':'In loss. Your stop-loss is the safety line.';
+    }
+    const pos=tp&&sl&&tp!==sl?Math.max(0,Math.min(1,(px-sl)/(tp-sl))):.5;
+    const a=analyse(c,h);
+    return `<div class="rcard" data-view="${esc(h.id)}"><div class="rtop"><b>${esc(h.name)} <span class="dirtag ${sg>0?'long':'short'}">${sg>0?'LONG':'SHORT'}</span></b><span>${money(px)}</span></div>
+    <div class="rstat">Entry ${known?money(h.buy):'-'} · Qty ${h.qty}</div>
+    <div class="rstat"><b class="${pl>=0?'up':'down'}">${known?(pl>=0?'+':'')+money(pl)+' ('+(pp>=0?'+':'')+pp.toFixed(1)+'%)':'Add the entry price to see profit'}</b></div>
+    ${tp&&sl?`<div class="bar"><i style="left:${(pos*100).toFixed(0)}%"></i></div><div class="barL"><span>SL ${money(sl)}</span><span>TP ${money(tp)}</span></div>`:''}
+    <div class="rstat ${cls}">${msg}</div><div class="rstat note">Signal now: ${a.label[0]}</div>
+    <div><button class="ghost" data-close="${i}">Close trade</button><button class="ghost" data-rm="${i}">Remove</button></div></div>`;
+  }).join('');
+}
+function fillSuggest(){
+  const id=(picked&&picked.id)||st.view,c=window.lastBy&&window.lastBy[id];
+  if(!c)return;
+  const a=analyse(c,{buy:0}),atr=atrApprox(c),dir=a.label[1]==='sell'?'short':'long',k=dir==='short'?-1:1,px=c.current_price,r=n=>+n.toPrecision(6);
+  $('#dir').value=dir;$('#buy').value=r(px);
+  if(atr){$('#tp').value=r(px+k*2*atr);$('#sl').value=r(px-k*atr)}
+  $('#picked').textContent=(picked?'Selected: '+picked.name+'. ':'')+(a.label[1]==='hold'?'Signal: NO CLEAR TRADE, waiting is safer. Sample '+dir.toUpperCase()+' levels filled in.':'Signal: '+dir.toUpperCase()+'. Entry, TP and SL are filled in; change them if you like.');
+}
+$('#fill').onclick=fillSuggest;
+$('#cur').value=st.cur;
+$('#maxLoss').value=st.maxLoss||'';
+$('#setLoss').onclick=()=>{st.maxLoss=parseFloat($('#maxLoss').value)||0;save();refresh()};
+$('#cur').onchange=e=>{st.cur=e.target.value;save();refresh()};
+$('#refresh').onclick=refresh;
+refresh();
+clearInterval(timer);timer=setInterval(refresh,120000);
+</script>
+</body>
+</html>
