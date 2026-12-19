@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2347d6">
+<title>Invoice Maker</title>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16233b;--mute:#5c6b85;--line:#d3dbe8;--bg:#e8edf5;--blue:#2347d6;--red:#c4262e;--paper:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif}
+h1,h2,h3{margin:0;line-height:1.15}
+header{background:var(--blue);color:#fff;padding:16px}
+header h1{font-size:22px;font-weight:800}
+header p{margin:2px 0 0;opacity:.85;font-size:14px}
+.wrap{max-width:1040px;margin:0 auto;padding:16px;display:grid;gap:16px}
+@media(min-width:860px){.wrap{grid-template-columns:400px 1fr;align-items:start}}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px}
+.card h3{font-size:16px;margin-bottom:10px}
+label{display:block;font-size:13px;color:var(--mute);margin:8px 0 3px}
+input,select,textarea,button{font:inherit}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:#fff;color:var(--ink)}
+textarea{min-height:60px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid rgba(35,71,214,.45);outline-offset:1px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.irow{display:grid;grid-template-columns:1fr 54px 80px 34px;gap:6px;margin-bottom:6px}
+.irow .x{background:#fff;border:1px solid var(--line);border-radius:8px;color:var(--red);cursor:pointer}
+button.btn{border:0;border-radius:8px;padding:10px 14px;font-weight:600;cursor:pointer;background:var(--blue);color:#fff}
+button.alt{background:#fff;color:var(--blue);border:1px solid var(--blue)}
+button.wa{background:#1a8f4c}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.paperCard{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:0;overflow:hidden;position:relative;box-shadow:0 2px 0 var(--line)}
+.paperCard::before{content:"";display:block;height:10px;background:repeating-linear-gradient(90deg,var(--blue) 0 14px,transparent 14px 20px)}
+#paper{padding:20px 20px 24px;position:relative}
+.ph{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--blue);padding-bottom:12px;margin-bottom:12px}
+.ph h2{font-size:22px;font-weight:800}
+.ph p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.pi{text-align:right}.pi h3{font-size:20px;color:var(--blue);font-weight:800}
+.bill{margin-bottom:12px;font-size:15px}.bill span{color:var(--mute);font-size:13px;display:block}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;color:var(--mute);text-align:left;border-bottom:1px solid var(--ink);padding:6px 4px;font-weight:600}
+td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+th:nth-child(n+2),td:nth-child(n+2){text-align:right;white-space:nowrap}
+.tot{margin:12px 0 0 auto;max-width:280px}
+.tot div{display:flex;justify-content:space-between;padding:3px 0}
+.tot .g{font-weight:800;font-size:18px;border-top:2px solid var(--ink);margin-top:4px;padding-top:6px}
+.note{margin-top:14px;color:var(--mute);font-size:14px;white-space:pre-wrap}
+.stamp{position:absolute;right:22px;top:92px;border:3px solid var(--red);color:var(--red);font-weight:800;font-size:26px;letter-spacing:2px;padding:2px 14px;border-radius:6px;transform:rotate(-11deg);opacity:.85;pointer-events:none}
+.hist .h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.hist .h small{color:var(--mute);display:block}
+.hist button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;margin-left:4px}
+.empty{color:var(--mute);font-size:14px}
+@media print{
+  body{background:#fff}header,.editor,.actions,.hist{display:none!important}
+  .wrap{display:block;padding:0;max-width:none}.paperCard{border:0;box-shadow:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Invoice Maker</h1>
+  <p>Make a bill in a minute. Print it as a PDF or send it on WhatsApp.</p>
+</header>
+
+<div class="wrap">
+  <div class="editor">
+    <div class="card">
+      <h3>Your shop</h3>
+      <label for="bn">Shop or business name</label><input id="bn" autocomplete="organization">
+      <div class="two"><div><label for="bp">Phone</label><input id="bp" type="tel"></div>
+      <div><label for="bc">Currency</label><select id="bc"><option>Rs</option><option>$</option><option>AED</option><option>SAR</option><option>£</option><option>€</option></select></div></div>
+      <label for="ba">Address</label><input id="ba">
+    </div>
+    <div class="card">
+      <h3>Customer and bill</h3>
+      <div class="two"><div><label for="cn">Customer name</label><input id="cn"></div>
+      <div><label for="cp">Customer phone</label><input id="cp" type="tel"></div></div>
+      <div class="two"><div><label for="no">Bill number</label><input id="no"></div>
+      <div><label for="dt">Date</label><input id="dt" type="date"></div></div>
+    </div>
+    <div class="card">
+      <h3>Items</h3>
+      <div id="items"></div>
+      <button class="btn alt" id="addItem" type="button">Add item</button>
+      <div class="two">
+        <div><label for="disc">Discount (amount)</label><input id="disc" type="number" min="0" step="any"></div>
+        <div><label for="tax">Tax (%)</label><input id="tax" type="number" min="0" step="any"></div>
+      </div>
+      <label for="paid">Amount received so far</label><input id="paid" type="number" min="0" step="any">
+      <label for="notes">Note on the bill</label><textarea id="notes"></textarea>
+    </div>
+  </div>
+
+  <div>
+    <div class="paperCard"><div id="paper"></div></div>
+    <div class="actions">
+      <button class="btn" id="print" type="button">Print or save PDF</button>
+      <button class="btn wa" id="wa" type="button">Send on WhatsApp</button>
+      <button class="btn alt" id="save" type="button">Save bill</button>
+      <button class="btn alt" id="new" type="button">New bill</button>
+    </div>
+    <div class="card hist">
+      <h3>Saved bills</h3>
+      <div id="hist"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const today=()=>new Date().toISOString().slice(0,10);
+const num=v=>parseFloat(v)||0;
+let biz=get('inv_biz',{name:'',phone:'',addr:'',cur:'Rs'});
+let list=get('inv_list',[]);
+const fmt=n=>(biz.cur||'Rs')+' '+n.toLocaleString('en-PK',{maximumFractionDigits:2});
+
+function nextNo(){
+  let m=0;list.forEach(b=>{const n=parseInt(String(b.no).replace(/\D/g,''),10);if(n>m)m=n});
+  return 'INV-'+String(m+1).padStart(4,'0');
+}
+function fresh(){return{no:nextNo(),date:today(),cust:{name:'',phone:''},items:[{d:'',q:1,p:''}],disc:'',tax:'',paid:'',notes:'Thank you for your business.'}}
+let S=fresh();
+
+function totals(b){
+  const sub=b.items.reduce((a,i)=>a+num(i.q)*num(i.p),0);
+  const after=Math.max(0,sub-num(b.disc));
+  const tax=after*num(b.tax)/100,total=after+tax;
+  return{sub,tax,total,due:Math.max(0,total-num(b.paid)),after};
+}
+
+function renderItems(){
+  $('#items').innerHTML=S.items.map((it,i)=>`<div class="irow"><input data-i="${i}" data-f="d" value="${esc(it.d)}" placeholder="Item or service" aria-label="Item"><input data-i="${i}" data-f="q" type="number" min="0" step="any" value="${esc(it.q)}" aria-label="Quantity"><input data-i="${i}" data-f="p" type="number" min="0" step="any" value="${esc(it.p)}" placeholder="Price" aria-label="Price"><button class="x" type="button" data-del="${i}" aria-label="Remove item">&#10005;</button></div>`).join('');
+}
+
+function render(){
+  const t=totals(S);
+  const rows=S.items.filter(i=>i.d||num(i.p)).map(i=>`<tr><td>${esc(i.d)}</td><td>${esc(i.q)}</td><td>${fmt(num(i.p))}</td><td>${fmt(num(i.q)*num(i.p))}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">Add items to see them here.</td></tr>';
+  let stamp='';
+  if(t.total>0)stamp=t.due===0?'<div class="stamp">PAID</div>':(num(S.paid)>0?'':'<div class="stamp">UNPAID</div>');
+  $('#paper').innerHTML=`${stamp}<div class="ph"><div><h2>${esc(biz.name||'Your shop name')}</h2><p>${esc(biz.addr)}${biz.addr&&biz.phone?'<br>':''}${esc(biz.phone)}</p></div><div class="pi"><h3>INVOICE</h3><p>${esc(S.no)}<br>${esc(S.date)}</p></div></div>
+  <div class="bill"><span>Bill to</span><b>${esc(S.cust.name||'Customer name')}</b>${S.cust.phone?'<br>'+esc(S.cust.phone):''}</div>
+  <table><thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="tot">
+    <div><span>Subtotal</span><span>${fmt(t.sub)}</span></div>
+    ${num(S.disc)>0?`<div><span>Discount</span><span>- ${fmt(num(S.disc))}</span></div>`:''}
+    ${num(S.tax)>0?`<div><span>Tax (${esc(S.tax)}%)</span><span>${fmt(t.tax)}</span></div>`:''}
+    <div class="g"><span>Total</span><span>${fmt(t.total)}</span></div>
+    ${num(S.paid)>0?`<div><span>Received</span><span>${fmt(num(S.paid))}</span></div><div><b>Balance due</b><b>${fmt(t.due)}</b></div>`:''}
+  </div>
+  ${S.notes?`<div class="note">${esc(S.notes)}</div>`:''}`;
+}
+
+function fillForm(){
+  $('#bn').value=biz.name;$('#bp').value=biz.phone;$('#ba').value=biz.addr;$('#bc').value=biz.cur||'Rs';
+  $('#cn').value=S.cust.name;$('#cp').value=S.cust.phone;$('#no').value=S.no;$('#dt').value=S.date;
+  $('#disc').value=S.disc;$('#tax').value=S.tax;$('#paid').value=S.paid;$('#notes').value=S.notes;
+  renderItems();render();
+}
+
+const map={bn:v=>biz.name=v,bp:v=>biz.phone=v,ba:v=>biz.addr=v,bc:v=>biz.cur=v,cn:v=>S.cust.name=v,cp:v=>S.cust.phone=v,no:v=>S.no=v,dt:v=>S.date=v,disc:v=>S.disc=v,tax:v=>S.tax=v,paid:v=>S.paid=v,notes:v=>S.notes=v};
+document.addEventListener('input',e=>{
+  const id=e.target.id;
+  if(map[id]){map[id](e.target.value);if(id[0]==='b')put('inv_biz',biz);render()}
+  else if(e.target.dataset.i!=null){S.items[+e.target.dataset.i][e.target.dataset.f]=e.target.value;render()}
+});
+document.addEventListener('change',e=>{if(e.target.id==='bc'){biz.cur=e.target.value;put('inv_biz',biz);render()}});
+$('#items').addEventListener('click',e=>{
+  const b=e.target.closest('[data-del]');if(!b)return;
+  S.items.splice(+b.dataset.del,1);if(!S.items.length)S.items.push({d:'',q:1,p:''});
+  renderItems();render();
+});
+$('#addItem').onclick=()=>{S.items.push({d:'',q:1,p:''});renderItems();render()};
+$('#print').onclick=()=>window.print();
+
+function save(){
+  const snap=JSON.parse(JSON.stringify(S));
+  const i=list.findIndex(b=>b.no===snap.no);
+  if(i>=0)list[i]=snap;else list.unshift(snap);
+  put('inv_list',list);renderHist();
+}
+$('#save').onclick=()=>{save();$('#save').textContent='Saved';setTimeout(()=>$('#save').textContent='Save bill',1500)};
+$('#new').onclick=()=>{S=fresh();fillForm();window.scrollTo({top:0,behavior:'smooth'})};
+
+function renderHist(){
+  $('#hist').innerHTML=list.length?list.map((b,i)=>`<div class="h"><div><b>${esc(b.no)}</b> ${esc(b.cust.name||'No name')}<small>${esc(b.date)} · ${fmt(totals(b).total)}</small></div><div><button type="button" data-load="${i}">Open</button><button type="button" data-rm="${i}">Delete</button></div></div>`).join(''):'<p class="empty">No saved bills yet. Press Save bill after you make one.</p>';
+}
+$('#hist').addEventListener('click',e=>{
+  const l=e.target.closest('[data-load]'),r=e.target.closest('[data-rm]');
+  if(l){S=JSON.parse(JSON.stringify(list[+l.dataset.load]));fillForm();window.scrollTo({top:0,behavior:'smooth'})}
+  if(r&&confirm('Delete this saved bill?')){list.splice(+r.dataset.rm,1);put('inv_list',list);renderHist()}
+});
+
+$('#wa').onclick=()=>{
+  const t=totals(S);
+  const lines=S.items.filter(i=>i.d).map(i=>`${i.d} x${i.q} = ${fmt(num(i.q)*num(i.p))}`);
+  let msg=`*${biz.name||'Invoice'}*\nBill ${S.no} (${S.date})\n${lines.join('\n')}\n*Total: ${fmt(t.total)}*`;
+  if(num(S.paid)>0)msg+=`\nReceived: ${fmt(num(S.paid))}\nBalance due: ${fmt(t.due)}`;
+  if(S.notes)msg+=`\n${S.notes}`;
+  let ph=(S.cust.phone||'').replace(/\D/g,'');
+  if(ph.startsWith('0'))ph='92'+ph.slice(1);
+  window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(msg),'_blank');
+};
+
+fillForm();renderHist();
+</script>
+</body>
+</html>
