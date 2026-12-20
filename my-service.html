@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2347d6">
+<title>Dukaan ka Bill Tool | Phone par bill banayein</title>
+<meta name="description" content="Dukaan ke liye phone par chalne wala bill tool. PDF banayein ya WhatsApp par bhejein. Koi app install nahi.">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16233b;--mute:#5c6b85;--line:#d3dbe8;--bg:#eef2f9;--blue:#2347d6;--red:#c4262e;--wa:#1a8f4c}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Schibsted Grotesk",system-ui,sans-serif;padding-bottom:76px}
+h1,h2,h3{margin:0;line-height:1.12}
+a{color:inherit}
+.w{max-width:960px;margin:0 auto;padding:0 18px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:16px 0;font-weight:800}
+.btn{display:inline-block;border-radius:10px;padding:13px 20px;font-weight:600;text-decoration:none;border:2px solid var(--blue);color:var(--blue);background:#fff}
+.btn.p{background:var(--blue);color:#fff}
+.btn.g{background:var(--wa);border-color:var(--wa);color:#fff}
+.btn:focus-visible{outline:3px solid rgba(35,71,214,.5);outline-offset:2px}
+.hero{display:grid;gap:28px;padding:18px 0 40px}
+@media(min-width:820px){.hero{grid-template-columns:1.05fr .95fr;align-items:center;padding:36px 0 60px}}
+.hero h1{font-size:clamp(34px,8vw,56px);font-weight:800;letter-spacing:-.5px}
+.hero p{color:var(--mute);margin:14px 0 22px;max-width:46ch}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.slip{background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 2px 0 var(--line);position:relative;overflow:hidden;transform:rotate(1.5deg)}
+.slip::before{content:"";display:block;height:10px;background:repeating-linear-gradient(90deg,var(--blue) 0 14px,transparent 14px 20px)}
+.slip .in{padding:16px 18px 20px;font-size:15px}
+.slip .h{display:flex;justify-content:space-between;border-bottom:2px solid var(--blue);padding-bottom:8px;margin-bottom:8px}
+.slip .h b{font-size:17px}.slip .h span{color:var(--blue);font-weight:800}
+.slip .r{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)}
+.slip .t{display:flex;justify-content:space-between;font-weight:800;font-size:18px;padding-top:8px}
+.stamp{position:absolute;right:16px;top:78px;border:3px solid var(--red);color:var(--red);font-weight:800;font-size:24px;letter-spacing:2px;padding:1px 12px;border-radius:6px;transform:rotate(-11deg);opacity:.85}
+section{padding:34px 0;border-top:1px solid var(--line)}
+section h2{font-size:clamp(24px,5vw,32px);font-weight:800;margin-bottom:16px}
+.list{display:grid;gap:12px;padding:0;margin:0;list-style:none}
+@media(min-width:700px){.list{grid-template-columns:1fr 1fr}}
+.list li{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.list b{display:block;margin-bottom:2px}
+.price{display:grid;gap:12px}
+@media(min-width:700px){.price{grid-template-columns:repeat(3,1fr)}}
+.pk{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px}
+.pk.f{border:2px solid var(--blue)}
+.pk h3{font-size:18px}.pk .n{font-size:30px;font-weight:800;margin:6px 0}
+.pk p{margin:0;color:var(--mute);font-size:15px}
+ol.steps{margin:0;padding-left:22px;display:grid;gap:10px}
+.faq details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:8px}
+.faq summary{cursor:pointer;font-weight:600}
+.faq p{margin:8px 0 0;color:var(--mute)}
+footer{padding:28px 0;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+.fix{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px;display:flex;justify-content:center;z-index:5}
+.fix .btn{width:100%;max-width:520px;text-align:center}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="top"><span id="brand">Bill Tool</span><a class="btn" href="invoice-maker.html">Demo</a></div>
+
+  <div class="hero">
+    <div>
+      <h1>Dukaan ka bill, ab phone par.</h1>
+      <p>Shop ka naam, items aur total daalein. PDF bana lein ya customer ko seedha WhatsApp par bhej dein. Koi app install nahi karni, aur har bill ka record saath rehta hai.</p>
+      <div class="cta">
+        <a class="btn g" id="wa1" href="#">WhatsApp par baat karein</a>
+        <a class="btn" href="invoice-maker.html">Demo khud try karein</a>
+      </div>
+    </div>
+    <div class="slip" aria-label="Bill ka namoona">
+      <div class="in">
+        <div class="h"><b>Ali General Store</b><span>INVOICE</span></div>
+        <div class="r"><span>Chawal 5kg x 2</span><span>Rs 3,000</span></div>
+        <div class="r"><span>Cooking oil 1L</span><span>Rs 900</span></div>
+        <div class="r"><span>Discount</span><span>- Rs 100</span></div>
+        <div class="t"><span>Total</span><span>Rs 3,800</span></div>
+      </div>
+      <div class="stamp">PAID</div>
+    </div>
+  </div>
+
+  <section>
+    <h2>Aap ko kya milta hai</h2>
+    <ul class="list">
+      <li><b>Aap ke shop ka naam</b>Har bill par aap ka naam, phone aur address khud aata hai.</li>
+      <li><b>Tez bill</b>Item aur qeemat likhein, total aur discount khud nikal jata hai.</li>
+      <li><b>PDF aur WhatsApp</b>Bill phone mein PDF ban jata hai ya WhatsApp par bheja ja sakta hai.</li>
+      <li><b>Udhaar ka hisaab</b>Jitna paisa mila wo likhein, baqi balance bill par aa jata hai.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Qeemat</h2>
+    <div class="price">
+      <div class="pk"><h3>Basic</h3><div class="n">Rs 2,000</div><p>Aap ke shop ke naam ka bill tool.</p></div>
+      <div class="pk f"><h3>Standard</h3><div class="n">Rs 4,000</div><p>Basic, saath mein aap ka logo, tax aur apne rang.</p></div>
+      <div class="pk"><h3>Premium</h3><div class="n">Rs 8,000</div><p>Standard, saath mein setup aur istemal ka chhota video.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Kaise kaam hota hai</h2>
+    <ol class="steps">
+      <li>Aap WhatsApp par shop ka naam aur phone number bhejte hain.</li>
+      <li>Main aap ke naam ka tool tayyar karta hoon.</li>
+      <li>Aap ko link milta hai, aur phone par ek tap se khul jata hai.</li>
+      <li>Pasand na aaye to tabdeeli ya paisa wapsi par baat ho jati hai.</li>
+    </ol>
+  </section>
+
+  <section class="faq">
+    <h2>Aam sawal</h2>
+    <details><summary>Kya har mahine paisa dena hoga?</summary><p>Nahi. Tool ek hi baar ki qeemat mein milta hai.</p></details>
+    <details><summary>Kya internet chahiye?</summary><p>Tool kholne ke liye internet chahiye. Bills aap ke phone mein hi save hote hain.</p></details>
+    <details><summary>Phone badal jaye to?</summary><p>Bills us phone ke browser mein save hote hain, isliye zaroori bills ka PDF bana kar rakh lein.</p></details>
+  </section>
+
+  <footer>
+    <a class="btn g" id="wa2" href="#">WhatsApp par baat karein</a>
+    <p id="foot"></p>
+  </footer>
+</div>
+
+<div class="fix"><a class="btn g" id="wa3" href="#">WhatsApp par baat karein</a></div>
+
+<script>
+/* Sirf ye 2 lines badlein: apna naam aur WhatsApp number (92 se shuru, bina + aur bina 0) */
+const NAME='Faizan Soomro';
+const WHATSAPP='923478305076';
+
+const msg='Assalam o Alaikum, mujhe apni dukaan ke liye bill tool chahiye.';
+const link='https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(msg);
+['wa1','wa2','wa3'].forEach(id=>{document.getElementById(id).href=link});
+document.getElementById('brand').textContent=NAME+' | Bill Tool';
+document.getElementById('foot').textContent=NAME+'. Chhote karobar ke liye phone par chalne wale tools.';
+document.title='Dukaan ka Bill Tool | '+NAME;
+</script>
+</body>
+</html>
